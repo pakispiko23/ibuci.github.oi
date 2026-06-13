@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="description" content="Bank Sampah Digital — SMP Negeri 1 Melak"/>
+<title>Bank Sampah · SMPN 1 Melak</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px;scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#EBF3EE;color:#1B2B23;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+
+:root{
+  --leaf:#1A5C3A;--leaf2:#2D6A4F;--mint:#52B788;--lime:#95D5B2;--sky:#3BBCD6;
+  --sand:#EBF3EE;--white:#FFFFFF;--ink:#0F1F17;--muted:#5A7066;
+  --border:#D4E4DA;--organic:#3DBE7A;--anorg:#3BBCD6;--residu:#F4A261;
+  --shadow:0 2px 20px rgba(26,92,58,.10);--shadow-lg:0 8px 40px rgba(26,92,58,.16);--radius:16px;
+  --sidebar-w:252px;
+}
+
+/* ══ LOGIN SCREEN ══ */
+.login-screen{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;
+  background:linear-gradient(145deg,#0D3D22 0%,#1A5C3A 45%,#2D7A54 75%,#3DBE7A 100%);
+  padding:20px;position:relative;overflow:hidden;
+}
+.login-screen::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 70% 30%,rgba(95,210,143,.18) 0%,transparent 70%),
+             radial-gradient(ellipse 50% 40% at 20% 80%,rgba(59,188,214,.12) 0%,transparent 60%);
+  pointer-events:none;
+}
+.login-screen::after{
+  content:'🌿';position:absolute;bottom:-20px;right:-10px;font-size:180px;opacity:.06;
+  pointer-events:none;transform:rotate(-15deg);
+}
+.login-box{
+  background:rgba(255,255,255,.97);border-radius:28px;padding:44px 40px;
+  width:100%;max-width:428px;
+  box-shadow:0 24px 80px rgba(0,0,0,.22),0 0 0 1px rgba(255,255,255,.5);
+  position:relative;z-index:1;
+}
+.login-logo{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:30px}
+.login-icon{
+  width:72px;height:72px;border-radius:22px;
+  background:linear-gradient(145deg,#1A5C3A,#3DBE7A);
+  display:flex;align-items:center;justify-content:center;font-size:34px;
+  box-shadow:0 8px 24px rgba(26,92,58,.35),0 2px 6px rgba(26,92,58,.2);
+}
+.login-appname{font-size:22px;font-weight:900;color:#0F1F17;letter-spacing:-.3px}
+.login-school{font-size:13px;color:#5A7066;font-weight:500;text-align:center;line-height:1.5}
+.login-divider{width:40px;height:3px;background:linear-gradient(90deg,#1A5C3A,#52B788);border-radius:2px;margin:4px auto 0}
+.login-title{font-size:16px;font-weight:700;color:#0F1F17;margin-bottom:22px;text-align:center}
+.login-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.login-label{font-size:13px;font-weight:700;color:#0F1F17}
+.login-input{
+  padding:12px 16px;border-radius:12px;border:1.5px solid #D4E4DA;
+  font-size:14px;color:#0F1F17;outline:none;width:100%;
+  transition:border-color .2s,box-shadow .2s;background:#FAFCFB;
+}
+.login-input:focus{border-color:#52B788;box-shadow:0 0 0 3px rgba(82,183,136,.15)}
+.login-btn{
+  width:100%;padding:14px;border-radius:14px;border:none;
+  background:linear-gradient(145deg,#1A5C3A,#2D7A54);color:#fff;
+  font-weight:800;font-size:15px;cursor:pointer;margin-top:10px;
+  box-shadow:0 6px 20px rgba(26,92,58,.35);transition:all .2s;
+  letter-spacing:.2px;
+}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(26,92,58,.4)}
+.login-btn:active{transform:translateY(0)}
+.login-error{color:#C0392B;font-size:13px;text-align:center;margin-top:8px;display:none}
+.login-hint{
+  margin-top:22px;padding:16px;border-radius:12px;background:#EBF3EE;
+  font-size:12px;color:#5A7066;line-height:1.8;border:1px solid #D4E4DA;
+}
+.login-hint strong{color:#1A5C3A}
+
+/* ══ APP SHELL ══ */
+.app-shell{display:none;min-height:100vh}
+.app{display:flex;min-height:100vh}
+
+/* ══ SIDEBAR ══ */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:linear-gradient(175deg,#0D3D22 0%,#1A5C3A 60%,#20714A 100%);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  box-shadow:4px 0 24px rgba(0,0,0,.12);
+}
+.sidebar-brand{padding:22px 18px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.brand-top{display:flex;align-items:center;gap:12px}
+.brand-icon{
+  width:46px;height:46px;border-radius:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.1));
+  display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;
+  box-shadow:0 2px 8px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.2);
+}
+.brand-name{color:#fff;font-weight:900;font-size:15px;line-height:1.2;letter-spacing:-.2px}
+.brand-sub{color:rgba(255,255,255,.45);font-size:10px;margin-top:1px;font-weight:500}
+.brand-school{
+  margin-top:12px;padding:9px 12px;
+  background:rgba(255,255,255,.1);border-radius:11px;border:1px solid rgba(255,255,255,.08);
+  color:rgba(255,255,255,.9);font-size:11px;font-weight:600;line-height:1.5;
+}
+
+.sidebar-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.nav-section-label{
+  font-size:10px;font-weight:700;color:rgba(255,255,255,.3);
+  letter-spacing:.8px;text-transform:uppercase;padding:10px 14px 6px;margin-top:4px;
+}
+.nav-btn{
+  display:flex;align-items:center;gap:11px;padding:11px 14px;
+  border-radius:12px;border:none;background:transparent;
+  color:rgba(255,255,255,.6);font-size:13.5px;font-weight:500;
+  width:100%;text-align:left;transition:all .2s;position:relative;
+}
+.nav-btn:hover{background:rgba(255,255,255,.1);color:#fff;transform:translateX(2px)}
+.nav-btn.active{
+  background:linear-gradient(135deg,rgba(82,183,136,.28),rgba(82,183,136,.15));
+  color:#fff;font-weight:700;
+  box-shadow:inset 0 0 0 1px rgba(82,183,136,.25);
+}
+.nav-dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:#3DBE7A;box-shadow:0 0 6px #3DBE7A}
+.nav-icon{width:18px;height:18px;flex-shrink:0;opacity:.8}
+.nav-btn.active .nav-icon{opacity:1}
+
+.sidebar-user{
+  padding:14px 16px;border-top:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;gap:11px;
+  background:rgba(0,0,0,.12);
+}
+.user-av{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.1));
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px;
+  border:2px solid rgba(255,255,255,.15);
+}
+.user-name{color:#fff;font-size:13px;font-weight:700;line-height:1.3}
+.user-role{color:rgba(255,255,255,.45);font-size:11px}
+.logout-btn{
+  margin-left:auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  color:rgba(255,255,255,.5);font-size:16px;padding:6px 8px;border-radius:8px;
+  transition:all .2s;
+}
+.logout-btn:hover{color:#fff;background:rgba(255,255,255,.15)}
+
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99;backdrop-filter:blur(2px)}
+
+/* ══ MAIN ══ */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ══ TOPBAR ══ */
+.topbar{
+  background:rgba(255,255,255,.92);padding:0 28px;height:62px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.topbar-left{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.topbar-school{color:var(--leaf2);font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.topbar-av{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(145deg,#1A5C3A,#52B788);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#fff;
+  box-shadow:0 2px 8px rgba(26,92,58,.3);
+}
+.menu-toggle{display:none;background:none;border:none;color:var(--leaf2);padding:4px;font-size:22px;line-height:1}
+.undo-redo-btn{
+  background:none;border:1.5px solid var(--border);border-radius:9px;
+  padding:6px 10px;font-size:14px;cursor:pointer;
+  transition:all .2s;color:var(--ink);line-height:1;
+}
+.undo-redo-btn:disabled{opacity:.28;cursor:not-allowed}
+.undo-redo-btn:not(:disabled):hover{background:var(--sand);border-color:var(--mint);transform:scale(1.05)}
+
+/* ══ ROLE BADGE ══ */
+.role-badge{
+  padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;
+}
+.role-admin{background:#FFE8D6;color:#B84A10}
+.role-guru{background:#D8F3DC;color:#1A5C3A}
+.role-tu{background:#CAF0F8;color:#005F8A}
+
+/* ══ PAGE ══ */
+.page-content{flex:1;padding:26px 28px;display:none}
+.page-content.active{display:block;animation:pageIn .3s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-title{font-size:22px;font-weight:900;color:var(--ink);margin-bottom:3px;letter-spacing:-.4px;font-family:'Space Grotesk',sans-serif}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+
+/* ══ CARDS ══ */
+.card{
+  background:var(--white);border-radius:var(--radius);padding:22px;
+  box-shadow:var(--shadow);border:1px solid rgba(212,228,218,.6);
+  transition:box-shadow .2s;
+}
+.card:hover{box-shadow:var(--shadow-lg)}
+.card-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:16px;display:flex;align-items:center;gap:7px}
+
+/* metric grid */
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.metric-card{
+  background:var(--white);border-radius:var(--radius);padding:20px 22px;
+  box-shadow:var(--shadow);border:1px solid rgba(212,228,218,.6);
+  border-left:4px solid var(--leaf2);
+  position:relative;overflow:hidden;transition:all .2s;
+}
+.metric-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.metric-card::after{
+  content:'';position:absolute;top:-20px;right:-20px;
+  width:80px;height:80px;border-radius:50%;
+  background:radial-gradient(circle,rgba(82,183,136,.08),transparent 70%);
+  pointer-events:none;
+}
+.metric-label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px;
+  display:flex;justify-content:space-between;align-items:center}
+.metric-val{font-size:28px;font-weight:900;color:var(--ink);line-height:1;font-family:'Space Grotesk',sans-serif;letter-spacing:-.5px}
+.metric-unit{font-size:14px;color:var(--muted);font-weight:500;margin-left:3px}
+.metric-sub{font-size:11px;color:var(--muted);margin-top:6px}
+
+/* chart grid */
+.chart-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.chart-wrap{position:relative;height:220px}
+
+/* ══ BADGES ══ */
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:20px;
+  padding:4px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge-organik{background:#D2F5E3;color:#0F6B35}
+.badge-anorganik{background:#CAF0F8;color:#005F8A}
+.badge-residu{background:#FFE8D6;color:#B84A10}
+.badge-sekolah{background:#D2F5E3;color:var(--leaf2)}
+.badge-rumah{background:#E3F0FF;color:#1565C0}
+
+/* ══ FORM ══ */
+.form-card{background:var(--white);border-radius:var(--radius);padding:30px;
+  box-shadow:var(--shadow);max-width:640px;border:1px solid rgba(212,228,218,.6)}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.form-label{font-size:13px;font-weight:700;color:var(--ink)}
+.form-label span{font-weight:400;color:var(--muted)}
+.form-input,.form-select{
+  padding:11px 16px;border-radius:11px;border:1.5px solid var(--border);
+  font-size:14px;color:var(--ink);background:var(--white);
+  outline:none;transition:border-color .2s,box-shadow .2s;width:100%;
+}
+.form-input:focus,.form-select:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(82,183,136,.12)}
+.form-actions{display:flex;gap:12px;margin-top:22px}
+.btn-primary{
+  flex:1;padding:13px;border-radius:12px;border:none;
+  background:linear-gradient(145deg,#1A5C3A,#2D7A54);color:#fff;font-weight:700;font-size:14px;
+  transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px;
+  box-shadow:0 4px 14px rgba(26,92,58,.3);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(26,92,58,.35)}
+.btn-secondary{
+  padding:13px 22px;border-radius:12px;border:1.5px solid var(--border);
+  background:var(--white);color:var(--muted);font-weight:600;font-size:14px;transition:all .2s;
+}
+.btn-secondary:hover{background:#f0f5f2;border-color:var(--mint)}
+
+/* toast */
+.toast{
+  position:fixed;bottom:28px;right:28px;
+  background:linear-gradient(145deg,#0D3D22,#1A5C3A);color:#fff;
+  padding:13px 22px;border-radius:14px;font-weight:600;font-size:14px;
+  box-shadow:0 8px 32px rgba(26,92,58,.45);
+  display:none;align-items:center;gap:8px;z-index:9999;
+  border:1px solid rgba(82,183,136,.3);
+}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ══ TABLE ══ */
+.table-wrap{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;border:1px solid rgba(212,228,218,.6)}
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filter-search{
+  padding:10px 16px;border-radius:11px;border:1.5px solid var(--border);
+  font-size:13px;outline:none;width:260px;transition:border-color .2s,box-shadow .2s;
+}
+.filter-search:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(82,183,136,.12)}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:8px 16px;border-radius:20px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.pill-active{background:linear-gradient(145deg,#1A5C3A,#2D7A54);color:#fff;box-shadow:0 3px 10px rgba(26,92,58,.25)}
+.pill-inactive{background:#EDF7EF;color:var(--leaf2);border:1px solid rgba(82,183,136,.2)}
+.pill:hover{opacity:.88;transform:translateY(-1px)}
+.table-stats{margin-left:auto;font-size:13px;color:var(--muted)}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{padding:12px 16px;text-align:left;font-size:12px;color:var(--muted);
+  font-weight:700;border-bottom:2px solid #EEF5F1;white-space:nowrap;background:#F5FAF7;letter-spacing:.3px;text-transform:uppercase;font-size:11px}
+.data-table td{padding:12px 16px;font-size:13px;color:var(--ink);border-bottom:1px solid #F2F8F4}
+.data-table tr:hover td{background:#F7FBF8}
+.td-weight{font-weight:700;color:var(--leaf2)}
+.td-note{color:var(--muted)}
+.empty-row td{text-align:center;padding:48px;color:var(--muted);font-size:14px}
+.btn-del{background:none;border:none;color:#ddd;font-size:16px;cursor:pointer;
+  padding:3px 7px;border-radius:7px;transition:all .15s}
+.btn-del:hover{color:var(--residu);background:#fff0e8}
+
+/* ══ GRAFIK ══ */
+.period-bar{display:flex;gap:8px;margin-bottom:22px}
+
+/* ══ DOWNLOAD GRAFIK BAR ══ */
+.download-charts-bar{
+  display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;
+  padding:16px 20px;background:var(--white);border-radius:14px;
+  box-shadow:var(--shadow);border:1px solid rgba(212,228,218,.6);
+  align-items:center;
+}
+.download-charts-bar .bar-label{
+  font-size:13px;font-weight:700;color:var(--ink);margin-right:4px;flex:0 0 auto;
+}
+.btn-dl-chart{
+  padding:8px 16px;border-radius:10px;border:1.5px solid var(--border);
+  background:var(--white);color:var(--leaf2);font-size:12.5px;font-weight:600;
+  display:flex;align-items:center;gap:6px;transition:all .2s;
+  box-shadow:0 1px 4px rgba(26,92,58,.06);
+}
+.btn-dl-chart:hover{background:#EDF7EF;border-color:var(--mint);transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,92,58,.12)}
+
+/* ══ PROGRESS BAR ══ */
+.prog-wrap{margin-top:8px}
+.prog-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:13px}
+.prog-label{width:90px;color:var(--ink);font-weight:600;flex-shrink:0}
+.prog-bar-bg{flex:1;height:10px;background:#EDF7EF;border-radius:99px;overflow:hidden}
+.prog-bar-fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+.prog-val{width:55px;text-align:right;color:var(--muted);font-size:12px;font-weight:600}
+
+/* ══ USER MANAGEMENT ══ */
+.user-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:16px;margin-bottom:20px}
+.user-card{
+  background:var(--white);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;
+  border-left:4px solid var(--mint);border:1px solid rgba(212,228,218,.6);
+  border-left:4px solid var(--mint);transition:all .2s;
+}
+.user-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.ucard-av{
+  width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(145deg,#D2F5E3,#EBF3EE);
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+  box-shadow:0 2px 8px rgba(26,92,58,.12);
+}
+.ucard-name{font-weight:700;font-size:14px;color:var(--ink)}
+.ucard-info{font-size:12px;color:var(--muted);margin-top:3px}
+.ucard-del{margin-left:auto;background:none;border:none;color:#ddd;font-size:18px;
+  cursor:pointer;transition:all .15s;padding:4px;border-radius:7px}
+.ucard-del:hover{color:var(--residu);background:#fff0e8}
+
+/* ══ EXPORT BTN ══ */
+.export-bar{display:flex;gap:8px;margin-bottom:16px;justify-content:flex-end;flex-wrap:wrap}
+.btn-export{
+  padding:9px 16px;border-radius:10px;border:1.5px solid var(--border);
+  background:var(--white);color:var(--leaf2);font-size:13px;font-weight:600;
+  display:flex;align-items:center;gap:6px;transition:all .2s;
+  box-shadow:0 1px 4px rgba(26,92,58,.06);
+}
+.btn-export:hover{background:#EDF7EF;border-color:var(--mint);transform:translateY(-1px)}
+
+/* ══ CHECKBOX & BULK ACTIONS ══ */
+.row-check,.head-check{width:16px;height:16px;cursor:pointer;accent-color:var(--leaf2)}
+.th-check,.td-check{width:38px;text-align:center!important}
+.bulk-bar{
+  display:none;align-items:center;gap:10px;background:#FFF4E8;border:1.5px solid #FBD9B5;
+  border-radius:12px;padding:11px 18px;margin-bottom:14px;font-size:13px;color:#B84A10;font-weight:600;
+}
+.bulk-bar.show{display:flex}
+.btn-bulk-del{
+  margin-left:auto;padding:8px 18px;border-radius:10px;border:none;
+  background:#E63946;color:#fff;font-weight:700;font-size:13px;
+  display:flex;align-items:center;gap:6px;transition:all .2s;
+}
+.btn-bulk-del:hover{opacity:.88;transform:translateY(-1px)}
+.filter-date{
+  padding:10px 14px;border-radius:11px;border:1.5px solid var(--border);
+  font-size:13px;outline:none;color:var(--ink);transition:border-color .2s;
+}
+.filter-date:focus{border-color:var(--mint)}
+.filter-date-group{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);font-weight:600}
+
+/* ══ SETTINGS ══ */
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.settings-info{font-size:13px;color:var(--muted);line-height:1.7}
+.danger-card{border:1.5px solid #FBD9B5;background:#FFF8F2}
+.danger-card .card-title{color:#B84A10}
+.btn-danger{
+  padding:12px 24px;border-radius:12px;border:none;background:linear-gradient(145deg,#E63946,#C0392B);
+  color:#fff;font-weight:700;font-size:14px;white-space:nowrap;transition:all .2s;
+  box-shadow:0 4px 14px rgba(230,57,70,.3);
+}
+.btn-danger:hover{opacity:.88;transform:translateY(-1px)}
+.settings-current{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:11px;
+  background:#EDF7EF;color:var(--leaf2);font-size:13px;font-weight:700;margin-top:12px;
+  border:1px solid rgba(82,183,136,.2);
+}
+
+/* ══ MODAL ══ */
+.modal-bg{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:500;align-items:center;justify-content:center;padding:20px;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.modal-bg.open{display:flex}
+.modal-box{
+  background:#fff;border-radius:22px;padding:34px;width:100%;max-width:450px;
+  box-shadow:0 24px 80px rgba(0,0,0,.24);animation:modalIn .25s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-title{font-size:18px;font-weight:800;color:var(--ink);margin-bottom:22px;font-family:'Space Grotesk',sans-serif}
+.modal-actions{display:flex;gap:10px;margin-top:22px}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:900px){
+  .metric-grid{grid-template-columns:repeat(2,1fr)}
+  .chart-grid-2{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.open{display:block}
+  .main{margin-left:0}
+  .menu-toggle{display:block}
+  .metric-grid{grid-template-columns:1fr 1fr}
+  .form-grid-2{grid-template-columns:1fr}
+  .page-content{padding:16px 14px}
+  .topbar{padding:0 14px}
+  .filter-search{width:100%}
+  .topbar-school{display:none}
+  .download-charts-bar{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:380px){
+  .metric-grid{grid-template-columns:1fr}
+}
+
+@media print{
+  .sidebar,.topbar,.export-bar,.filter-bar,.btn-del,.bulk-bar,.th-check,.td-check{display:none!important}
+  .main{margin-left:0}
+  .page-content{padding:0}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════ LOGIN ════ -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-icon">🌿</div>
+      <div class="login-appname">Bank Sampah Digital</div>
+      <div class="login-school">SMP Negeri 1 Melak<br>Kutai Barat, Kalimantan Timur</div>
+      <div class="login-divider"></div>
+    </div>
+    <div class="login-title">Masuk ke Sistem</div>
+    <div class="login-group">
+      <label class="login-label">Username</label>
+      <input type="text" class="login-input" id="l-user" placeholder="Masukkan username" autocomplete="off"/>
+    </div>
+    <div class="login-group">
+      <label class="login-label">Password</label>
+      <input type="password" class="login-input" id="l-pass" placeholder="Masukkan password"
+        onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Masuk →</button>
+    <div class="login-error" id="login-error">❌ Username atau password salah</div>
+    <div class="login-hint">
+      <strong>Akun default:</strong><br>
+      👑 admin / admin123 &nbsp;(Administrator)<br>
+      👩‍🏫 guru1 / guru123 &nbsp;(Guru)<br>
+      🗂️ tu1 / tu123 &nbsp;&nbsp;&nbsp;&nbsp;(Tata Usaha)
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ APP SHELL ════ -->
+<div class="app-shell" id="app-shell">
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+<div class="app">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-top">
+      <div class="brand-icon">🌿</div>
+      <div>
+        <div class="brand-name">Bank Sampah</div>
+        <div class="brand-sub">Sistem Digital</div>
+      </div>
+    </div>
+    <div class="brand-school">🏫 SMP Negeri 1 Melak</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-btn active" onclick="showPage('dashboard',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      Dashboard <span class="nav-dot"></span>
+    </button>
+    <button class="nav-btn" onclick="showPage('input',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+      Input Sampah
+    </button>
+    <button class="nav-btn" onclick="showPage('rekap',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+      Rekap Data
+    </button>
+    <button class="nav-btn" onclick="showPage('grafik',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+      Grafik & Analisis
+    </button>
+    <button class="nav-btn" id="nav-users" onclick="showPage('users',this)" style="display:none">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      Pengguna
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="showPage('settings',this)" style="display:none">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      Pengaturan
+    </button>
+  </nav>
+
+  <div class="sidebar-user">
+    <div class="user-av" id="sb-av">👤</div>
+    <div>
+      <div class="user-name" id="sb-name">—</div>
+      <div class="user-role" id="sb-role">—</div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()" title="Keluar">⇥</button>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-left">
+        📅 <span id="today-date"></span>
+        &nbsp;·&nbsp;
+        <span id="live-clock" style="font-weight:700;color:var(--leaf2);font-variant-numeric:tabular-nums"></span>
+        &nbsp;·&nbsp;
+        <span class="topbar-school">SMP Negeri 1 Melak</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button id="undo-btn" class="undo-redo-btn" onclick="doUndo()" title="Batalkan (Ctrl+Z)" disabled>↩️</button>
+      <button id="redo-btn" class="undo-redo-btn" onclick="doRedo()" title="Ulang kembali (Ctrl+Y)" disabled>↪️</button>
+      <span id="autosave-badge" style="
+        background:#D2F5E3;color:#0F6B35;font-size:11px;font-weight:700;
+        padding:4px 10px;border-radius:20px;border:1px solid #A8E6C4;
+        opacity:0;transform:scale(.85);transition:all .3s ease;
+        display:inline-flex;align-items:center;gap:5px;
+      ">💾 Tersimpan</span>
+      <span class="role-badge" id="topbar-role"></span>
+      <div class="topbar-av" id="topbar-av">A</div>
+    </div>
+  </header>
+
+  <!-- ── PAGE: DASHBOARD ── -->
+  <div class="page-content active" id="page-dashboard">
+    <div class="page-title">📊 Dashboard</div>
+    <div class="page-sub">Bank Sampah Digital — SMP Negeri 1 Melak</div>
+
+    <div class="metric-grid">
+      <div class="metric-card" style="border-left-color:#1A5C3A">
+        <div class="metric-label">Hari Ini <span>📅</span></div>
+        <div class="metric-val" id="m-today">0<span class="metric-unit">kg</span></div>
+        <div class="metric-sub" id="m-today-sub">belum ada setoran</div>
+      </div>
+      <div class="metric-card" style="border-left-color:#3DBE7A">
+        <div class="metric-label">Minggu Ini <span>📆</span></div>
+        <div class="metric-val" id="m-week">0<span class="metric-unit">kg</span></div>
+        <div class="metric-sub" id="m-week-sub">7 hari terakhir</div>
+      </div>
+      <div class="metric-card" style="border-left-color:#3BBCD6">
+        <div class="metric-label">Bulan Ini <span>🗓️</span></div>
+        <div class="metric-val" id="m-month">0<span class="metric-unit">kg</span></div>
+        <div class="metric-sub" id="m-month-sub">bulan berjalan</div>
+      </div>
+      <div class="metric-card" style="border-left-color:#F4A261">
+        <div class="metric-label"><span id="m-year-label">Tahun Ini</span> <span>📈</span></div>
+        <div class="metric-val" id="m-year">0<span class="metric-unit">kg</span></div>
+        <div class="metric-sub" id="m-year-sub">tahun berjalan</div>
+      </div>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17V13M12 17V8M16 17V12"/></svg>
+          Tren 7 Hari Terakhir
+        </div>
+        <div class="chart-wrap"><canvas id="chart-trend"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+          Proporsi Jenis Sampah (Bulan Ini)
+        </div>
+        <div class="chart-wrap"><canvas id="chart-pie"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17V10M12 17V7M16 17V13"/></svg>
+          Sumber Sampah (Bulan Ini)
+        </div>
+        <div class="chart-wrap"><canvas id="chart-sumber"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12H2M22 12l-4-4M22 12l-4 4M2 12l4-4M2 12l4 4"/></svg>
+          Distribusi Jenis (kg)
+        </div>
+        <div class="prog-wrap" id="prog-jenis" style="padding:10px 0"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PAGE: INPUT ── -->
+  <div class="page-content" id="page-input">
+    <div class="page-title">➕ Input Sampah</div>
+    <div class="page-sub">Catat setoran sampah baru ke bank sampah sekolah</div>
+    <div style="background:#D2F5E3;border:1px solid #A8E6C4;border-radius:12px;padding:12px 18px;margin-bottom:18px;max-width:640px;display:flex;align-items:center;gap:10px;font-size:13px;color:#0F6B35;font-weight:600;">
+      💾 <span>Data tersimpan <b>otomatis</b> di browser ini — tidak akan hilang meski halaman ditutup dan dibuka kembali.</span>
+    </div>
+    <div class="form-card">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Tanggal</label>
+          <input type="date" class="form-input" id="f-tanggal"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Berat (kg)</label>
+          <input type="number" class="form-input" id="f-berat" placeholder="contoh: 5.5" min="0.1" step="0.1"/>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Jenis Sampah</label>
+          <select class="form-select" id="f-jenis">
+            <option value="organik">🌿 Organik</option>
+            <option value="anorganik">♻️ Anorganik</option>
+            <option value="residu">🗑️ Residu</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sumber</label>
+          <select class="form-select" id="f-sumber">
+            <option value="sekolah">🏫 Sekolah</option>
+            <option value="rumah">🏠 Rumah</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nama Penyetor <span>(opsional)</span></label>
+        <input type="text" class="form-input" id="f-penyetor" placeholder="contoh: Kelas 7A / Budi Santoso"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Keterangan <span>(opsional)</span></label>
+        <input type="text" class="form-input" id="f-ket" placeholder="contoh: Sisa makan siang kantin"/>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="saveEntry()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Simpan Data
+        </button>
+        <button class="btn-secondary" onclick="resetForm()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PAGE: REKAP ── -->
+  <div class="page-content" id="page-rekap">
+    <div class="page-title">📋 Rekap Data</div>
+    <div class="page-sub">Riwayat seluruh entri sampah SMP Negeri 1 Melak</div>
+    <div class="export-bar">
+      <button class="btn-export" onclick="exportXLSX()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>
+        </svg>
+        Export Excel
+      </button>
+      <button class="btn-export" onclick="exportCSV()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Export CSV
+      </button>
+      <button class="btn-export" onclick="window.print()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        Cetak
+      </button>
+    </div>
+    <div class="filter-bar">
+      <input type="text" class="filter-search" id="search-input"
+        placeholder="🔍 Cari nama, keterangan, tanggal…" oninput="renderTable()"/>
+      <div class="filter-date-group">
+        Dari <input type="date" class="filter-date" id="filter-dari" onchange="renderTable()"/>
+        s/d <input type="date" class="filter-date" id="filter-sampai" onchange="renderTable()"/>
+        <button class="btn-secondary" style="padding:9px 14px" onclick="clearDateFilter()">Reset</button>
+      </div>
+      <div class="filter-pills">
+        <button class="pill pill-active" id="pill-semua" onclick="setFilter('semua')">Semua</button>
+        <button class="pill pill-inactive" id="pill-organik" onclick="setFilter('organik')">🌿 Organik</button>
+        <button class="pill pill-inactive" id="pill-anorganik" onclick="setFilter('anorganik')">♻️ Anorganik</button>
+        <button class="pill pill-inactive" id="pill-residu" onclick="setFilter('residu')">🗑️ Residu</button>
+      </div>
+      <span class="table-stats" id="table-stats"></span>
+    </div>
+    <div class="bulk-bar" id="bulk-bar">
+      <span id="bulk-count">0 data dipilih</span>
+      <button class="btn-bulk-del" onclick="deleteSelected()">🗑️ Hapus Terpilih</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="th-check"><input type="checkbox" class="head-check" id="check-all" onchange="toggleSelectAll(this)"/></th>
+            <th>Tanggal</th><th>Waktu</th><th>Jenis</th><th>Sumber</th>
+            <th>Berat</th><th>Penyetor</th><th>Keterangan</th>
+            <th>Oleh</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── PAGE: GRAFIK ── -->
+  <div class="page-content" id="page-grafik">
+    <div class="page-title">📈 Grafik & Analisis</div>
+    <div class="page-sub">Visualisasi data bank sampah SMP Negeri 1 Melak</div>
+    <div class="period-bar" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;gap:8px">
+        <button class="pill pill-active" id="gp-minggu" onclick="setPeriod('minggu')">Minggu Ini</button>
+        <button class="pill pill-inactive" id="gp-bulan" onclick="setPeriod('bulan')">Bulan Ini</button>
+        <button class="pill pill-inactive" id="gp-tahun" onclick="setPeriod('tahun')">Tahun Ini</button>
+      </div>
+      <button class="btn-export" onclick="exportGrafikXLSX()" style="padding:8px 16px">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>
+        </svg>
+        Export Data ke Excel
+      </button>
+    </div>
+
+    <!-- Download Grafik sebagai PNG -->
+    <div class="download-charts-bar">
+      <span class="bar-label">📥 Unduh Grafik:</span>
+      <button class="btn-dl-chart" onclick="downloadChart('g-bar','grafik-jenis-sampah')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        </svg>
+        Bar Jenis Sampah
+      </button>
+      <button class="btn-dl-chart" onclick="downloadChart('g-donut','grafik-proporsi-jenis')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        </svg>
+        Donut Proporsi
+      </button>
+      <button class="btn-dl-chart" onclick="downloadChart('g-line','grafik-tren-total')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        </svg>
+        Line Tren Total
+      </button>
+      <button class="btn-dl-chart" onclick="downloadChart('g-sumber','grafik-sumber-sampah')">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        </svg>
+        Bar Sumber
+      </button>
+      <button class="btn-dl-chart" onclick="downloadAllCharts()" style="background:linear-gradient(145deg,#1A5C3A,#2D7A54);color:#fff;border-color:#1A5C3A;margin-left:auto">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Unduh Semua (PNG)
+      </button>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17V13M12 17V8M16 17V12"/></svg>
+          <span id="g-bar-title">Bar: Jenis Sampah per Hari</span>
+        </div>
+        <div class="chart-wrap"><canvas id="g-bar"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+          Donut: Proporsi Jenis
+        </div>
+        <div class="chart-wrap"><canvas id="g-donut"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span id="g-line-title">Tren Total Sampah</span>
+        </div>
+        <div class="chart-wrap"><canvas id="g-line"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17V10M12 17V7M16 17V13"/></svg>
+          Perbandingan Sumber
+        </div>
+        <div class="chart-wrap"><canvas id="g-sumber"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PAGE: USERS (admin only) ── -->
+  <div class="page-content" id="page-users">
+    <div class="page-title">👥 Kelola Pengguna</div>
+    <div class="page-sub">Manajemen akun pengguna sistem bank sampah</div>
+    <div style="margin-bottom:16px">
+      <button class="btn-primary" style="width:auto;padding:10px 20px" onclick="openAddUser()">
+        + Tambah Pengguna
+      </button>
+    </div>
+    <div class="user-grid" id="user-grid"></div>
+  </div>
+
+  <!-- ── PAGE: SETTINGS (admin only) ── -->
+  <div class="page-content" id="page-settings">
+    <div class="page-title">⚙️ Pengaturan</div>
+    <div class="page-sub">Atur periode tahun ajaran & kelola data bank sampah</div>
+
+    <div class="form-card" style="margin-bottom:18px">
+      <div class="card-title" style="margin-bottom:4px">📅 Rentang Tahun Ajaran</div>
+      <div class="settings-info" style="margin-bottom:16px">
+        Tentukan tanggal mulai & akhir tahun ajaran (contoh: awal Juli s/d akhir Juni).
+        Rentang ini akan dipakai untuk metrik <b>"Tahun Ajaran"</b> di Dashboard dan grafik periode
+        <b>"Tahun Ini"</b> pada halaman Grafik & Analisis. Jika dikosongkan, sistem memakai tahun kalender
+        (1 Januari – 31 Desember) seperti biasa.
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Tanggal Mulai Tahun Ajaran</label>
+          <input type="date" class="form-input" id="st-mulai"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal Akhir Tahun Ajaran</label>
+          <input type="date" class="form-input" id="st-akhir"/>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="saveTahunAjaran()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Simpan Pengaturan
+        </button>
+        <button class="btn-secondary" onclick="clearTahunAjaran()">Pakai Tahun Kalender</button>
+      </div>
+      <div id="st-current"></div>
+    </div>
+
+    <div class="card danger-card">
+      <div class="card-title">⚠️ Zona Berbahaya</div>
+      <div class="settings-row">
+        <div class="settings-info">
+          Menghapus <b id="st-total-entri">0</b> data setoran sampah yang tersimpan saat ini
+          (misalnya data contoh dari tahun ajaran sebelumnya) secara permanen.
+          Tindakan ini <b>tidak dapat dibatalkan</b>. Akun pengguna tidak akan terhapus.
+        </div>
+        <button class="btn-danger" onclick="resetAllData()">🗑️ Hapus Semua Data Sampah</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .main -->
+</div><!-- end .app -->
+</div><!-- end .app-shell -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL: ADD USER -->
+<div class="modal-bg" id="modal-user">
+  <div class="modal-box">
+    <div class="modal-title">➕ Tambah Pengguna Baru</div>
+    <div class="form-group">
+      <label class="form-label">Nama Lengkap</label>
+      <input type="text" class="form-input" id="mu-nama" placeholder="contoh: Budi Santoso, S.Pd"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input type="text" class="form-input" id="mu-user" placeholder="contoh: budi.guru" autocomplete="off"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" id="mu-pass" placeholder="min. 4 karakter"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Role</label>
+      <select class="form-select" id="mu-role">
+        <option value="guru">👩‍🏫 Guru</option>
+        <option value="tu">🗂️ Tata Usaha</option>
+        <option value="admin">👑 Administrator</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="saveUser()">Simpan</button>
+      <button class="btn-secondary" onclick="closeModal('modal-user')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONSTANTS & DEFAULTS
+// ═══════════════════════════════════════════════════════
+// Register datalabels plugin globally
+Chart.register(ChartDataLabels);
+const DATA_KEY  = 'smpn1melak_sampah_v1';
+const USERS_KEY = 'smpn1melak_users_v1';
+const SESSION_KEY = 'smpn1melak_session';
+const SETTINGS_KEY = 'smpn1melak_settings_v1';
+
+const DEFAULT_USERS = [
+  {id:'u1',nama:'Administrator',username:'admin',password:'admin123',role:'admin',emoji:'👑'},
+  {id:'u2',nama:'Guru Piket',username:'guru1',password:'guru123',role:'guru',emoji:'👩‍🏫'},
+  {id:'u3',nama:'Staf TU',username:'tu1',password:'tu123',role:'tu',emoji:'🗂️'},
+];
+
+const ROLE_LABELS = {admin:'Administrator',guru:'Guru',tu:'Tata Usaha'};
+const ROLE_CLASS  = {admin:'role-admin',guru:'role-guru',tu:'role-tu'};
+
+let activeFilter = 'semua';
+let activePeriod = 'minggu';
+let chartInstances = {};
+let currentUser = null;
+let selectedIds = new Set();
+let undoStack = [];   // [{data: JSON string, label: string}]
+let redoStack = [];
+
+// ═══════════════════════════════════════════════════════
+// UNDO / REDO
+// ═══════════════════════════════════════════════════════
+function pushUndo(label){
+  undoStack.push({data:JSON.stringify(loadSampah()),label:label||'aksi'});
+  if(undoStack.length>30) undoStack.shift();
+  redoStack=[];
+  updateUndoRedoButtons();
+}
+
+function doUndo(){
+  if(!undoStack.length){ showToast('ℹ️ Tidak ada aksi yang bisa dibatalkan'); return; }
+  redoStack.push({data:JSON.stringify(loadSampah()),label:'undo'});
+  const snap=undoStack.pop();
+  saveSampah(JSON.parse(snap.data));
+  selectedIds.clear();
+  _syncAfterUndoRedo();
+  showToast('↩️ Dibatalkan: '+snap.label);
+  updateUndoRedoButtons();
+}
+
+function doRedo(){
+  if(!redoStack.length){ showToast('ℹ️ Tidak ada aksi yang bisa diulang'); return; }
+  undoStack.push({data:JSON.stringify(loadSampah()),label:'sebelum redo'});
+  const snap=redoStack.pop();
+  saveSampah(JSON.parse(snap.data));
+  selectedIds.clear();
+  _syncAfterUndoRedo();
+  showToast('↪️ Diulang kembali');
+  updateUndoRedoButtons();
+}
+
+function _syncAfterUndoRedo(){
+  const ca=document.getElementById('check-all');
+  if(ca) ca.checked=false;
+  refreshDashboard();
+  const active=document.querySelector('.page-content.active');
+  if(active){
+    if(active.id==='page-rekap') renderTable();
+    if(active.id==='page-grafik') renderGrafik();
+    if(active.id==='page-settings') renderSettings();
+  }
+}
+
+function updateUndoRedoButtons(){
+  const ub=document.getElementById('undo-btn');
+  const rb=document.getElementById('redo-btn');
+  if(ub) ub.disabled=undoStack.length===0;
+  if(rb) rb.disabled=redoStack.length===0;
+}
+
+// ═══════════════════════════════════════════════════════
+// STORAGE HELPERS
+// ═══════════════════════════════════════════════════════
+function loadSettings(){ try{return JSON.parse(localStorage.getItem(SETTINGS_KEY))||{};}catch(e){return {};} }
+function saveSettings(s){ localStorage.setItem(SETTINGS_KEY,JSON.stringify(s)); }
+
+// returns {start,end,custom} for the "Tahun Ajaran" / "Tahun Ini" period
+function taRange(){
+  const s=loadSettings();
+  const now=new Date();
+  if(s.taMulai&&s.taAkhir&&s.taMulai<=s.taAkhir){
+    return {start:s.taMulai, end:s.taAkhir, custom:true};
+  }
+  return {
+    start: fmt(new Date(now.getFullYear(),0,1)),
+    end:   fmt(new Date(now.getFullYear(),11,31)),
+    custom:false
+  };
+}
+
+// list of {y,m} months between two yyyy-mm-dd strings (inclusive)
+function monthRange(startStr,endStr){
+  const s=new Date(startStr+'T00:00:00'), e=new Date(endStr+'T00:00:00');
+  const months=[];
+  let d=new Date(s.getFullYear(),s.getMonth(),1);
+  const last=new Date(e.getFullYear(),e.getMonth(),1);
+  while(d<=last){
+    months.push({y:d.getFullYear(),m:d.getMonth()});
+    d=new Date(d.getFullYear(),d.getMonth()+1,1);
+  }
+  return months;
+}
+function loadSampah(){ try{return JSON.parse(localStorage.getItem(DATA_KEY))||[];}catch(e){return [];} }
+function saveSampah(a){
+  localStorage.setItem(DATA_KEY,JSON.stringify(a));
+  // Update login screen stats in background
+  updateLoginStats();
+}
+function loadUsers(){
+  try{
+    const u=JSON.parse(localStorage.getItem(USERS_KEY));
+    return u&&u.length?u:DEFAULT_USERS;
+  }catch(e){return DEFAULT_USERS;}
+}
+function saveUsers(a){ localStorage.setItem(USERS_KEY,JSON.stringify(a)); }
+// Ensure default users are always stored in localStorage (prevents auth errors after cache clear)
+function maybeInitUsers(){
+  try{ if(!localStorage.getItem(USERS_KEY)) saveUsers(DEFAULT_USERS); }catch(e){}
+}
+function loadSession(){
+  try{
+    const raw=localStorage.getItem(SESSION_KEY);
+    if(!raw) return null;
+    const sess=JSON.parse(raw);
+    if(!sess||!sess.id||!sess.username) return null;
+    // Validate session: user must still exist in the users list
+    const users=loadUsers();
+    const valid=users.find(u=>u.id===sess.id&&u.username===sess.username);
+    return valid?valid:null;
+  }catch(e){return null;}
+}
+function saveSession(u){ localStorage.setItem(SESSION_KEY,JSON.stringify(u)); }
+function clearSession(){ localStorage.removeItem(SESSION_KEY); }
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2); }
+// FIX #1: Gunakan waktu LOKAL bukan UTC (toISOString() selalu UTC → salah 1 hari di Indonesia UTC+7/8)
+function fmt(d){
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const dd=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
+}
+function today(){ return fmt(new Date()); }
+function sumB(arr){ return arr.reduce((s,e)=>s+parseFloat(e.berat||0),0); }
+function round(n){ return Math.round(n*10)/10; }
+function dateLabel(d){
+  return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+}
+
+// ═══════════════════════════════════════════════════════
+// SEED DATA
+// ═══════════════════════════════════════════════════════
+function maybeSeed(){
+  if(loadSampah().length>0) return;
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  const seed=[
+    {id:uid(),tanggal:fmt(new Date(y,m,1)), jenis:'organik',   sumber:'sekolah', berat:12.5, penyetor:'Kelas 7A',        ket:'Sisa makanan kantin',   oleh:'tu1'},
+    {id:uid(),tanggal:fmt(new Date(y,m,2)), jenis:'anorganik', sumber:'rumah',   berat:8.2,  penyetor:'Budi Santoso',    ket:'Botol plastik',         oleh:'guru1'},
+    {id:uid(),tanggal:fmt(new Date(y,m,3)), jenis:'residu',    sumber:'sekolah', berat:3.0,  penyetor:'Kelas 8B',        ket:'Tisu & kemasan',        oleh:'tu1'},
+    {id:uid(),tanggal:fmt(new Date(y,m,4)), jenis:'organik',   sumber:'rumah',   berat:9.0,  penyetor:'Siti Rahayu',    ket:'Sayur & buah',          oleh:'guru1'},
+    {id:uid(),tanggal:fmt(new Date(y,m,5)), jenis:'anorganik', sumber:'sekolah', berat:6.5,  penyetor:'OSIS',            ket:'Kaleng & kardus',       oleh:'admin'},
+    {id:uid(),tanggal:fmt(new Date(y,m,6)), jenis:'organik',   sumber:'sekolah', berat:11.0, penyetor:'Kelas 9C',        ket:'Daun & ranting',        oleh:'tu1'},
+    {id:uid(),tanggal:fmt(new Date(y,m,7)), jenis:'residu',    sumber:'rumah',   berat:4.2,  penyetor:'Ahmad Dani',     ket:'Kemasan berlapis',      oleh:'guru1'},
+    {id:uid(),tanggal:fmt(new Date(y,m,8)), jenis:'anorganik', sumber:'rumah',   berat:7.8,  penyetor:'Rina Wati',      ket:'Koran & majalah',       oleh:'tu1'},
+    {id:uid(),tanggal:fmt(new Date(y,m,9)), jenis:'organik',   sumber:'sekolah', berat:13.0, penyetor:'Kelas 7B',        ket:'Sisa kantin',           oleh:'admin'},
+    {id:uid(),tanggal:fmt(new Date(y,m,10)),jenis:'anorganik', sumber:'sekolah', berat:5.5,  penyetor:'Ekskul Lingkungan',ket:'Plastik bungkus',      oleh:'guru1'},
+  ];
+  saveSampah(seed);
+}
+
+// ═══════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════
+function doLogin(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value;
+  const users=loadUsers();
+  const found=users.find(x=>x.username===u&&x.password===p);
+  if(!found){
+    document.getElementById('login-error').style.display='block';
+    return;
+  }
+  document.getElementById('login-error').style.display='none';
+  saveSession(found);
+  currentUser=found;
+  bootApp();
+}
+
+function doLogout(){
+  clearSession();
+  currentUser=null;
+  undoStack=[];
+  redoStack=[];
+  document.getElementById('app-shell').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('l-user').value='';
+  document.getElementById('l-pass').value='';
+}
+
+function bootApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app-shell').style.display='block';
+
+  // set UI for user
+  const initials=currentUser.nama.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sb-av').textContent=currentUser.emoji||'👤';
+  document.getElementById('sb-name').textContent=currentUser.nama;
+  document.getElementById('sb-role').textContent=ROLE_LABELS[currentUser.role];
+  document.getElementById('topbar-av').textContent=initials;
+  document.getElementById('topbar-role').textContent=
+    {admin:'👑 Admin',guru:'👩‍🏫 Guru',tu:'🗂️ TU'}[currentUser.role];
+  document.getElementById('topbar-role').className=
+    'role-badge '+ROLE_CLASS[currentUser.role];
+
+  // show users menu only for admin
+  document.getElementById('nav-users').style.display=
+    currentUser.role==='admin'?'flex':'none';
+  document.getElementById('nav-settings').style.display=
+    currentUser.role==='admin'?'flex':'none';
+
+  // date
+  document.getElementById('today-date').textContent=
+    new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  document.getElementById('f-tanggal').value=today();
+  refreshDashboard();
+  updateUndoRedoButtons();
+}
+
+// ═══════════════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════════════
+function showPage(id, btn){
+  document.querySelectorAll('.page-content').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.remove('active');
+    const d=b.querySelector('.nav-dot'); if(d) d.remove();
+  });
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  const dot=document.createElement('span'); dot.className='nav-dot'; btn.appendChild(dot);
+  closeSidebar();
+  if(id==='dashboard') refreshDashboard();
+  if(id==='rekap')     renderTable();
+  if(id==='grafik')    renderGrafik();
+  if(id==='users')     renderUsers();
+  if(id==='settings')  renderSettings();
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ═══════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════
+function refreshDashboard(){
+  const data=loadSampah();
+  const now=new Date();
+  const td=today();
+  const ws=fmt(new Date(now-6*864e5));
+  const ms=fmt(new Date(now.getFullYear(),now.getMonth(),1));
+  const ta=taRange();
+
+  const todayD=data.filter(e=>e.tanggal===td);
+  const weekD =data.filter(e=>e.tanggal>=ws);
+  const monD  =data.filter(e=>e.tanggal>=ms);
+  const yearD =data.filter(e=>e.tanggal>=ta.start&&e.tanggal<=ta.end);
+
+  setMetric('m-today',round(sumB(todayD)),`${todayD.length} entri hari ini`);
+  setMetric('m-week', round(sumB(weekD)), `${weekD.length} entri`);
+  setMetric('m-month',round(sumB(monD)),  `${monD.length} entri`);
+  setMetric('m-year', round(sumB(yearD)), `${yearD.length} entri`);
+
+  document.getElementById('m-year-label').textContent = ta.custom?'Tahun Ajaran':'Tahun Ini';
+  document.getElementById('m-year-sub').textContent = ta.custom
+    ? `${dateLabel(ta.start)} – ${dateLabel(ta.end)}`
+    : `${yearD.length} entri`;
+
+  buildTrend(data);
+  buildPie(monD);
+  buildSumber(monD);
+  buildProg(monD);
+}
+
+function setMetric(id,val,sub){
+  document.getElementById(id).innerHTML=val+'<span class="metric-unit">kg</span>';
+  const s=document.getElementById(id+'-sub'); if(s) s.textContent=sub;
+}
+
+function buildTrend(data){
+  const now=new Date(); const labels=[],org=[],ano=[],res=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(now-i*864e5); const key=fmt(d);
+    const day=data.filter(e=>e.tanggal===key);
+    labels.push(d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'numeric'}));
+    org.push(round(sumB(day.filter(e=>e.jenis==='organik'))));
+    ano.push(round(sumB(day.filter(e=>e.jenis==='anorganik'))));
+    res.push(round(sumB(day.filter(e=>e.jenis==='residu'))));
+  }
+  dc('chart-trend'); const ctx=document.getElementById('chart-trend').getContext('2d');
+  chartInstances['chart-trend']=new Chart(ctx,{type:'bar',data:{labels,datasets:[
+    {label:'Organik',data:org,backgroundColor:'#3DBE7A',borderRadius:6,borderSkipped:false,stack:'s'},
+    {label:'Anorganik',data:ano,backgroundColor:'#3BBCD6',borderRadius:6,borderSkipped:false,stack:'s'},
+    {label:'Residu',data:res,backgroundColor:'#F4A261',borderRadius:6,borderSkipped:false,stack:'s'},
+  ]},options:coLabel('kg',true)});
+}
+
+function buildPie(data){
+  const bj={organik:0,anorganik:0,residu:0};
+  data.forEach(e=>{bj[e.jenis]+=e.berat});
+  dc('chart-pie');
+  chartInstances['chart-pie']=new Chart(
+    document.getElementById('chart-pie').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:['Organik','Anorganik','Residu'],datasets:[{
+      data:[round(bj.organik),round(bj.anorganik),round(bj.residu)],
+      backgroundColor:['#3DBE7A','#3BBCD6','#F4A261'],
+      borderWidth:3,borderColor:'#fff',hoverOffset:6
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      cutout:'62%',
+      plugins:{
+        legend:{position:'bottom',labels:{font:{size:12,weight:'600'},padding:14,usePointStyle:true,pointStyle:'circle'}},
+        tooltip:{
+          backgroundColor:'rgba(10,30,20,.88)',
+          titleFont:{size:12,weight:'700'},bodyFont:{size:12},
+          padding:10,cornerRadius:10,
+          callbacks:{label:c=>`  ${c.label}: ${c.raw} kg`}
+        },
+        datalabels:{
+          color:'#fff',
+          font:{size:11,weight:'700',family:"'Plus Jakarta Sans', sans-serif"},
+          formatter:(v,ctx)=>{
+            const total=ctx.dataset.data.reduce((a,b)=>a+b,0)||1;
+            const pct=Math.round(v/total*100);
+            return v>0?`${v}kg\n${pct}%`:'';
+          },
+          textAlign:'center',
+          display:(ctx)=>ctx.dataset.data[ctx.dataIndex]>0
+        }
+      }
+    }
+  });
+}
+
+function buildSumber(data){
+  const bs={sekolah:0,rumah:0};
+  data.forEach(e=>{bs[e.sumber]+=e.berat});
+  dc('chart-sumber');
+  chartInstances['chart-sumber']=new Chart(
+    document.getElementById('chart-sumber').getContext('2d'),{
+    type:'bar',
+    data:{labels:['Sekolah','Rumah'],datasets:[{
+      data:[round(bs.sekolah),round(bs.rumah)],
+      backgroundColor:['#1A5C3A','#52B788'],borderRadius:10,borderSkipped:false
+    }]},
+    options:coLabel('kg')
+  });
+}
+
+function buildProg(data){
+  const bj={organik:0,anorganik:0,residu:0};
+  data.forEach(e=>{bj[e.jenis]+=e.berat});
+  const total=sumB(data)||1;
+  const colors={organik:'#52B788',anorganik:'#48CAE4',residu:'#F4A261'};
+  const labels={organik:'Organik',anorganik:'Anorganik',residu:'Residu'};
+  const el=document.getElementById('prog-jenis'); el.innerHTML='';
+  ['organik','anorganik','residu'].forEach(j=>{
+    const pct=Math.round(bj[j]/total*100);
+    el.innerHTML+=`<div class="prog-row">
+      <span class="prog-label">${labels[j]}</span>
+      <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${pct}%;background:${colors[j]}"></div></div>
+      <span class="prog-val">${round(bj[j])} kg</span>
+    </div>`;
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// INPUT
+// ═══════════════════════════════════════════════════════
+function saveEntry(){
+  const tanggal=document.getElementById('f-tanggal').value;
+  const berat=parseFloat(document.getElementById('f-berat').value);
+  const jenis=document.getElementById('f-jenis').value;
+  const sumber=document.getElementById('f-sumber').value;
+  const penyetor=document.getElementById('f-penyetor').value.trim();
+  const ket=document.getElementById('f-ket').value.trim();
+  if(!tanggal){alert('Tanggal wajib diisi!');return;}
+  if(!berat||berat<=0){alert('Berat harus lebih dari 0!');return;}
+  // Ambil jam & menit otomatis saat tombol Simpan ditekan
+  const _now=new Date();
+  const waktu=String(_now.getHours()).padStart(2,'0')+':'+String(_now.getMinutes()).padStart(2,'0');
+  pushUndo('Tambah data');
+  const data=loadSampah();
+  data.push({id:uid(),tanggal,waktu,jenis,sumber,berat,penyetor,ket,oleh:currentUser.username});
+  saveSampah(data);
+  refreshDashboard();
+  showToast('✅ Data tersimpan otomatis ke memori lokal!');
+  resetForm();
+  showAutoSaveIndicator();
+}
+function resetForm(){
+  document.getElementById('f-tanggal').value=today();
+  document.getElementById('f-berat').value='';
+  document.getElementById('f-jenis').value='organik';
+  document.getElementById('f-sumber').value='sekolah';
+  document.getElementById('f-penyetor').value='';
+  document.getElementById('f-ket').value='';
+}
+
+// ═══════════════════════════════════════════════════════
+// REKAP TABLE
+// ═══════════════════════════════════════════════════════
+function setFilter(f){
+  activeFilter=f;
+  ['semua','organik','anorganik','residu'].forEach(x=>{
+    const el=document.getElementById('pill-'+x);
+    if(el) el.className='pill '+(x===f?'pill-active':'pill-inactive');
+  });
+  renderTable();
+}
+
+function clearDateFilter(){
+  document.getElementById('filter-dari').value='';
+  document.getElementById('filter-sampai').value='';
+  renderTable();
+}
+
+function canDelete(e){
+  return currentUser.role==='admin'||e.oleh===currentUser.username;
+}
+
+function renderTable(){
+  const data=loadSampah();
+  const search=document.getElementById('search-input').value.toLowerCase();
+  const dari=document.getElementById('filter-dari').value;
+  const sampai=document.getElementById('filter-sampai').value;
+  const filtered=data.filter(e=>{
+    const mf=activeFilter==='semua'||e.jenis===activeFilter;
+    const ms=!search||e.tanggal.includes(search)||
+      e.ket.toLowerCase().includes(search)||
+      (e.penyetor||'').toLowerCase().includes(search);
+    const md=(!dari||e.tanggal>=dari)&&(!sampai||e.tanggal<=sampai);
+    return mf&&ms&&md;
+  }).sort((a,b)=>{
+    // Urutkan berdasarkan tanggal DESC, lalu waktu DESC (terbaru di atas)
+    const da=(a.tanggal||'')+(a.waktu||'00:00');
+    const db=(b.tanggal||'')+(b.waktu||'00:00');
+    return db.localeCompare(da);
+  });
+
+  // drop selected ids that are no longer visible
+  const visibleIds=new Set(filtered.map(e=>e.id));
+  selectedIds.forEach(id=>{ if(!visibleIds.has(id)) selectedIds.delete(id); });
+
+  const tb=round(sumB(filtered));
+  document.getElementById('table-stats').innerHTML=
+    `<b style="color:var(--leaf)">${filtered.length}</b> entri · <b style="color:var(--leaf)">${tb} kg</b>`;
+
+  const jlabel={organik:'🌿 Organik',anorganik:'♻️ Anorganik',residu:'🗑️ Residu'};
+  const tbody=document.getElementById('table-body');
+  if(!filtered.length){
+    tbody.innerHTML='<tr class="empty-row"><td colspan="10">📭 Tidak ada data yang sesuai filter</td></tr>';
+    updateBulkBar();
+    return;
+  }
+  tbody.innerHTML=filtered.map(e=>`
+    <tr>
+      <td class="td-check">${canDelete(e)
+        ?`<input type="checkbox" class="row-check" data-id="${e.id}" ${selectedIds.has(e.id)?'checked':''} onchange="toggleSelectRow('${e.id}',this.checked)"/>`
+        :''}
+      </td>
+      <td>${dateLabel(e.tanggal)}</td>
+      <td style="font-size:13px;font-weight:700;color:var(--leaf2);white-space:nowrap">🕐 ${e.waktu||'—'}</td>
+      <td><span class="badge badge-${e.jenis}">${jlabel[e.jenis]}</span></td>
+      <td><span class="badge badge-${e.sumber}">${e.sumber==='sekolah'?'🏫 Sekolah':'🏠 Rumah'}</span></td>
+      <td class="td-weight">${e.berat} kg</td>
+      <td>${e.penyetor||'—'}</td>
+      <td class="td-note">${e.ket||'—'}</td>
+      <td style="font-size:12px;color:var(--muted)">${e.oleh||'—'}</td>
+      <td>${canDelete(e)
+        ?`<button class="btn-del" onclick="deleteEntry('${e.id}')" title="Hapus">🗑</button>`
+        :''}
+      </td>
+    </tr>`).join('');
+
+  updateBulkBar();
+  // Sync check-all state with current visible selections
+  const allChecks=document.querySelectorAll('.row-check');
+  const ca=document.getElementById('check-all');
+  if(ca) ca.checked=allChecks.length>0&&[...allChecks].every(c=>c.checked);
+}
+
+function toggleSelectRow(id,checked){
+  if(checked) selectedIds.add(id); else selectedIds.delete(id);
+  updateBulkBar();
+  const all=document.querySelectorAll('.row-check');
+  const checkAll=document.getElementById('check-all');
+  checkAll.checked = all.length>0 && [...all].every(c=>c.checked);
+}
+
+function toggleSelectAll(box){
+  document.querySelectorAll('.row-check').forEach(c=>{
+    c.checked=box.checked;
+    const id=c.getAttribute('data-id');
+    if(box.checked) selectedIds.add(id); else selectedIds.delete(id);
+  });
+  updateBulkBar();
+}
+
+function updateBulkBar(){
+  const bar=document.getElementById('bulk-bar');
+  const n=selectedIds.size;
+  document.getElementById('bulk-count').textContent=`${n} data dipilih`;
+  bar.classList.toggle('show',n>0);
+}
+
+function deleteSelected(){
+  const n=selectedIds.size;
+  if(!n) return;
+  if(!confirm(`Hapus ${n} data terpilih? Tindakan ini tidak dapat dibatalkan.`)) return;
+  pushUndo(`Hapus ${n} data`);
+  const data=loadSampah().filter(e=>!selectedIds.has(e.id));
+  saveSampah(data);
+  selectedIds.clear();
+  document.getElementById('check-all').checked=false;
+  renderTable();
+  showToast(`🗑️ ${n} data dihapus`);
+}
+
+function deleteEntry(id){
+  if(!confirm('Hapus entri ini?')) return;
+  pushUndo('Hapus entri');
+  saveSampah(loadSampah().filter(e=>e.id!==id));
+  selectedIds.delete(id);
+  const ca=document.getElementById('check-all');
+  if(ca) ca.checked=false;
+  renderTable();
+  showToast('🗑️ Entri dihapus');
+}
+
+// ═══════════════════════════════════════════════════════
+// GRAFIK
+// ═══════════════════════════════════════════════════════
+function setPeriod(p){
+  activePeriod=p;
+  ['minggu','bulan','tahun'].forEach(x=>{
+    const el=document.getElementById('gp-'+x);
+    if(el) el.className='pill '+(x===p?'pill-active':'pill-inactive');
+  });
+  renderGrafik();
+}
+
+function renderGrafik(){
+  const data=loadSampah(); const now=new Date();
+  let pData=[],labels=[];
+
+  if(activePeriod==='minggu'){
+    // Tampilkan Senin s/d Sabtu minggu ini
+    const dayOfWeek=now.getDay(); // 0=Min,1=Sen,...,6=Sab
+    const diffToMonday=(dayOfWeek===0)?-6:(1-dayOfWeek);
+    const monday=new Date(now);
+    monday.setDate(now.getDate()+diffToMonday);
+    monday.setHours(0,0,0,0);
+    for(let i=0;i<6;i++){
+      const d=new Date(monday);
+      d.setDate(monday.getDate()+i);
+      pData.push(data.filter(e=>e.tanggal===fmt(d)));
+      labels.push(d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric'}));
+    }
+    document.getElementById('g-bar-title').textContent='Jenis Sampah per Hari (Minggu Ini)';
+    document.getElementById('g-line-title').textContent='Tren Total Harian (Minggu Ini)';
+  } else if(activePeriod==='bulan'){
+    // Tampilkan per minggu (4-5 minggu) dalam bulan berjalan
+    const y=now.getFullYear(), mo=now.getMonth();
+    const dim=new Date(y,mo+1,0).getDate();
+    let wStart=1, wIdx=0;
+    while(wStart<=dim){
+      const wEnd=Math.min(wStart+6,dim);
+      const startStr=fmt(new Date(y,mo,wStart));
+      const endStr=fmt(new Date(y,mo,wEnd));
+      pData.push(data.filter(e=>e.tanggal>=startStr&&e.tanggal<=endStr));
+      labels.push(`Mg ${++wIdx}\n(${wStart}-${wEnd})`);
+      wStart+=7;
+    }
+    document.getElementById('g-bar-title').textContent='Jenis Sampah per Minggu (Bulan Ini)';
+    document.getElementById('g-line-title').textContent='Tren Total Mingguan (Bulan Ini)';
+  } else {
+    // "Tahun Ini": selalu tampilkan SEMUA bulan dalam rentang (tidak ada celah)
+    const ta=taRange();
+    const months=monthRange(ta.start,ta.end);
+    months.forEach(({y,m})=>{
+      // Batas awal & akhir bulan, dipotong ke rentang ta jika perlu
+      let ms=fmt(new Date(y,m,1));
+      let me=fmt(new Date(y,m+1,0));
+      if(ms<ta.start) ms=ta.start;
+      if(me>ta.end)   me=ta.end;
+      // Selalu tambahkan bulan ini ke pData (bisa saja kosong [])
+      pData.push(data.filter(e=>e.tanggal>=ms&&e.tanggal<=me));
+      // Label: tampilkan nama bulan + tahun pendek
+      labels.push(new Date(y,m,1).toLocaleDateString('id-ID',{month:'short',year:'2-digit'}));
+    });
+    const periodLabel = ta.custom?`Tahun Ajaran ${dateLabel(ta.start)} – ${dateLabel(ta.end)}`:'Tahun Ini';
+    document.getElementById('g-bar-title').textContent=`Total per Bulan (${periodLabel})`;
+    document.getElementById('g-line-title').textContent=`Tren Bulanan (${periodLabel})`;
+  }
+
+  const org=pData.map(d=>round(sumB(d.filter(e=>e.jenis==='organik'))));
+  const ano=pData.map(d=>round(sumB(d.filter(e=>e.jenis==='anorganik'))));
+  const res=pData.map(d=>round(sumB(d.filter(e=>e.jenis==='residu'))));
+  const tot=pData.map((_,i)=>round((org[i]||0)+(ano[i]||0)+(res[i]||0)));
+
+  dc('g-bar');
+  chartInstances['g-bar']=new Chart(document.getElementById('g-bar').getContext('2d'),{
+    type:'bar',data:{labels,datasets:[
+      {label:'Organik',data:org,backgroundColor:'#3DBE7A',borderRadius:5,borderSkipped:false,stack:'s'},
+      {label:'Anorganik',data:ano,backgroundColor:'#3BBCD6',borderRadius:5,borderSkipped:false,stack:'s'},
+      {label:'Residu',data:res,backgroundColor:'#F4A261',borderRadius:5,borderSkipped:false,stack:'s'},
+    ]},options:coLabel('kg',true)
+  });
+
+  const totOrg=org.reduce((a,b)=>a+b,0);
+  const totAno=ano.reduce((a,b)=>a+b,0);
+  const totRes=res.reduce((a,b)=>a+b,0);
+  dc('g-donut');
+  chartInstances['g-donut']=new Chart(document.getElementById('g-donut').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:['Organik','Anorganik','Residu'],datasets:[{
+      data:[round(totOrg),round(totAno),round(totRes)],
+      backgroundColor:['#3DBE7A','#3BBCD6','#F4A261'],
+      borderWidth:3,borderColor:'#fff',hoverOffset:6
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,
+      cutout:'62%',
+      plugins:{
+        legend:{position:'bottom',labels:{font:{size:12,weight:'600'},padding:12,usePointStyle:true,pointStyle:'circle'}},
+        tooltip:{
+          backgroundColor:'rgba(10,30,20,.88)',titleFont:{size:12,weight:'700'},bodyFont:{size:12},
+          padding:10,cornerRadius:10,
+          callbacks:{label:c=>`  ${c.label}: ${c.raw} kg`}
+        },
+        datalabels:{
+          color:'#fff',
+          font:{size:11,weight:'700',family:"'Plus Jakarta Sans', sans-serif"},
+          formatter:(v,ctx)=>{
+            const total=ctx.dataset.data.reduce((a,b)=>a+b,0)||1;
+            const pct=Math.round(v/total*100);
+            return v>0?`${v}kg\n${pct}%`:'';
+          },
+          textAlign:'center',
+          display:(ctx)=>ctx.dataset.data[ctx.dataIndex]>0
+        }
+      }
+    }
+  });
+
+  dc('g-line');
+  const lineCanvas = document.getElementById('g-line');
+  const lineCtx = lineCanvas.getContext('2d');
+  const lineGrad = lineCtx.createLinearGradient(0,0,0,220);
+  lineGrad.addColorStop(0,'rgba(26,92,58,.22)');
+  lineGrad.addColorStop(1,'rgba(26,92,58,.02)');
+  chartInstances['g-line']=new Chart(lineCtx,{
+    type:'line',data:{labels,datasets:[{
+      label:'Total',data:tot,
+      borderColor:'#1A5C3A',backgroundColor:lineGrad,
+      borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#1A5C3A',
+      pointBorderColor:'#fff',pointBorderWidth:2,
+      fill:true,tension:0.35
+    }]},options:coLineLabel('kg')
+  });
+
+  const sek=pData.map(d=>round(sumB(d.filter(e=>e.sumber==='sekolah'))));
+  const rum=pData.map(d=>round(sumB(d.filter(e=>e.sumber==='rumah'))));
+  dc('g-sumber');
+  chartInstances['g-sumber']=new Chart(document.getElementById('g-sumber').getContext('2d'),{
+    type:'bar',data:{labels,datasets:[
+      {label:'Sekolah',data:sek,backgroundColor:'#1A5C3A',borderRadius:5,borderSkipped:false,stack:'s'},
+      {label:'Rumah',data:rum,backgroundColor:'#52B788',borderRadius:5,borderSkipped:false,stack:'s'},
+    ]},options:coLabel('kg',true)
+  });
+}
+
+function co(unit='kg',stacked=false){
+  return {
+    responsive:true,maintainAspectRatio:false,
+    animation:{duration:600,easing:'easeInOutQuart'},
+    plugins:{
+      legend:{
+        position:'bottom',
+        labels:{
+          font:{size:12,family:"'Plus Jakarta Sans', sans-serif",weight:'600'},
+          padding:14,boxWidth:12,borderRadius:4,
+          usePointStyle:true,pointStyle:'circle',
+        }
+      },
+      tooltip:{
+        backgroundColor:'rgba(10,30,20,.88)',
+        titleFont:{size:12,weight:'700',family:"'Plus Jakarta Sans', sans-serif"},
+        bodyFont:{size:12,family:"'Plus Jakarta Sans', sans-serif"},
+        padding:10,cornerRadius:10,
+        callbacks:{label:c=>`  ${c.dataset.label||c.label}: ${c.raw} ${unit}`}
+      },
+      datalabels:{display:false}
+    },
+    scales:{
+      x:{
+        grid:{display:false},
+        ticks:{
+          font:{size:11,family:"'Plus Jakarta Sans', sans-serif"},
+          maxRotation:0,color:'#7A9088'
+        },
+        border:{display:false}
+      },
+      y:{
+        grid:{color:'rgba(180,210,195,.25)',drawBorder:false},
+        ticks:{
+          font:{size:11,family:"'Plus Jakarta Sans', sans-serif"},
+          color:'#7A9088',
+          callback:v=>`${v} kg`
+        },
+        border:{display:false},
+        stacked:stacked
+      }
+    }
+  };
+}
+
+// co() + datalabels untuk bar chart (stacked & single)
+function coLabel(unit='kg',stacked=false){
+  const base=co(unit,stacked);
+  base.plugins.datalabels={
+    color:'#fff',
+    font:{size:10,weight:'700',family:"'Plus Jakarta Sans', sans-serif"},
+    formatter:(v)=>v>0?`${v}kg`:'',
+    display:(ctx)=>ctx.dataset.data[ctx.dataIndex]>0,
+    anchor:'center',
+    align:'center',
+    clamp:true,
+  };
+  return base;
+}
+
+// coLineLabel: untuk line chart, label di atas titik
+function coLineLabel(unit='kg'){
+  const base=co(unit,false);
+  base.plugins.datalabels={
+    color:'#1A5C3A',
+    font:{size:10,weight:'700',family:"'Plus Jakarta Sans', sans-serif"},
+    formatter:(v)=>v>0?`${v}kg`:'',
+    display:(ctx)=>ctx.dataset.data[ctx.dataIndex]>0,
+    anchor:'top',
+    align:'top',
+    offset:4,
+    backgroundColor:'rgba(255,255,255,0.75)',
+    borderRadius:4,
+    padding:{top:2,bottom:2,left:4,right:4},
+  };
+  return base;
+}
+function dc(id){ if(chartInstances[id]){chartInstances[id].destroy();delete chartInstances[id];} }
+
+// ═══════════════════════════════════════════════════════
+// DOWNLOAD CHART AS PNG
+// ═══════════════════════════════════════════════════════
+function downloadChart(canvasId, filename){
+  const chart = chartInstances[canvasId];
+  if(!chart){ showToast('ℹ️ Grafik belum tersedia'); return; }
+
+  // Render chart to off-screen canvas with white background + padding
+  const srcCanvas = chart.canvas;
+  const pad = 32;
+  const offCanvas = document.createElement('canvas');
+  offCanvas.width  = srcCanvas.width  + pad * 2;
+  offCanvas.height = srcCanvas.height + pad * 2 + 50; // extra for title
+  const ctx = offCanvas.getContext('2d');
+
+  // White background
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, offCanvas.width, offCanvas.height);
+
+  // Watermark title at top
+  const title = document.getElementById(canvasId === 'g-bar' ? 'g-bar-title' :
+                canvasId === 'g-line' ? 'g-line-title' : '') ;
+  const titleText = title ? title.textContent : filename.replace(/-/g,' ');
+  ctx.fillStyle = '#1A5C3A';
+  ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(titleText, pad, 34);
+
+  // Footer watermark
+  ctx.fillStyle = '#A0B0A8';
+  ctx.font = '11px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('Bank Sampah Digital · SMP Negeri 1 Melak', offCanvas.width - pad, offCanvas.height - 10);
+
+  // Draw chart
+  ctx.drawImage(srcCanvas, pad, 50);
+
+  // Download
+  offCanvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${filename}-${today()}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast('🖼️ Grafik berhasil diunduh sebagai PNG!');
+  }, 'image/png');
+}
+
+function downloadAllCharts(){
+  const charts = [
+    {id:'g-bar',  name:'grafik-jenis-sampah'},
+    {id:'g-donut',name:'grafik-proporsi-jenis'},
+    {id:'g-line', name:'grafik-tren-total'},
+    {id:'g-sumber',name:'grafik-sumber-sampah'},
+  ];
+  let count = 0;
+  charts.forEach((c, i) => {
+    setTimeout(() => {
+      const chart = chartInstances[c.id];
+      if(chart){ downloadChart(c.id, c.name); count++; }
+      if(i === charts.length - 1 && count > 0){
+        showToast(`🖼️ ${count} grafik berhasil diunduh!`);
+      }
+    }, i * 400);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// USER MANAGEMENT (admin only)
+// ═══════════════════════════════════════════════════════
+function renderUsers(){
+  const users=loadUsers();
+  const grid=document.getElementById('user-grid');
+  grid.innerHTML=users.map(u=>`
+    <div class="user-card">
+      <div class="ucard-av">${u.emoji||'👤'}</div>
+      <div>
+        <div class="ucard-name">${u.nama}</div>
+        <div class="ucard-info">
+          @${u.username} · <span class="role-badge ${ROLE_CLASS[u.role]}">${ROLE_LABELS[u.role]}</span>
+        </div>
+      </div>
+      ${u.id!=='u1'?`<button class="ucard-del" onclick="deleteUser('${u.id}')" title="Hapus">🗑</button>`:''}
+    </div>`).join('');
+}
+
+function openAddUser(){
+  document.getElementById('mu-nama').value='';
+  document.getElementById('mu-user').value='';
+  document.getElementById('mu-pass').value='';
+  document.getElementById('mu-role').value='guru';
+  document.getElementById('modal-user').classList.add('open');
+}
+
+function saveUser(){
+  const nama=document.getElementById('mu-nama').value.trim();
+  const username=document.getElementById('mu-user').value.trim();
+  const password=document.getElementById('mu-pass').value;
+  const role=document.getElementById('mu-role').value;
+  if(!nama||!username||!password){alert('Semua field wajib diisi!');return;}
+  if(password.length<4){alert('Password minimal 4 karakter!');return;}
+  const users=loadUsers();
+  if(users.find(u=>u.username===username)){alert('Username sudah digunakan!');return;}
+  const emojis={admin:'👑',guru:'👩‍🏫',tu:'🗂️'};
+  users.push({id:uid(),nama,username,password,role,emoji:emojis[role]});
+  saveUsers(users);
+  closeModal('modal-user');
+  renderUsers();
+  showToast('✅ Pengguna berhasil ditambahkan!');
+}
+
+function deleteUser(id){
+  if(!confirm('Hapus pengguna ini?')) return;
+  saveUsers(loadUsers().filter(u=>u.id!==id));
+  renderUsers();
+  showToast('🗑️ Pengguna dihapus');
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// ═══════════════════════════════════════════════════════
+// SETTINGS (admin only)
+// ═══════════════════════════════════════════════════════
+function renderSettings(){
+  const s=loadSettings();
+  document.getElementById('st-mulai').value=s.taMulai||'';
+  document.getElementById('st-akhir').value=s.taAkhir||'';
+  document.getElementById('st-total-entri').textContent=loadSampah().length;
+
+  const cur=document.getElementById('st-current');
+  if(s.taMulai&&s.taAkhir){
+    cur.innerHTML=`<div class="settings-current">✅ Aktif: ${dateLabel(s.taMulai)} – ${dateLabel(s.taAkhir)}</div>`;
+  }else{
+    cur.innerHTML=`<div class="settings-current" style="background:#F0F5F2;color:var(--muted)">ℹ️ Memakai tahun kalender (1 Jan – 31 Des)</div>`;
+  }
+}
+
+function saveTahunAjaran(){
+  const mulai=document.getElementById('st-mulai').value;
+  const akhir=document.getElementById('st-akhir').value;
+  if(!mulai||!akhir){alert('Isi tanggal mulai dan akhir tahun ajaran!');return;}
+  if(mulai>akhir){alert('Tanggal mulai harus sebelum tanggal akhir!');return;}
+  const s=loadSettings();
+  s.taMulai=mulai; s.taAkhir=akhir;
+  saveSettings(s);
+  renderSettings();
+  refreshDashboard();
+  showToast('✅ Rentang tahun ajaran disimpan!');
+}
+
+function clearTahunAjaran(){
+  const s=loadSettings();
+  delete s.taMulai; delete s.taAkhir;
+  saveSettings(s);
+  renderSettings();
+  refreshDashboard();
+  showToast('↩️ Kembali ke tahun kalender');
+}
+
+function resetAllData(){
+  const total=loadSampah().length;
+  if(!total){ showToast('ℹ️ Tidak ada data untuk dihapus'); return; }
+  if(!confirm(`Hapus SEMUA ${total} data setoran sampah? Tindakan ini tidak dapat dibatalkan!`)) return;
+  if(!confirm('Konfirmasi sekali lagi: data yang sudah dihapus TIDAK BISA dikembalikan. Lanjutkan?')) return;
+  pushUndo('Reset semua data');
+  saveSampah([]);
+  selectedIds.clear();
+  renderSettings();
+  showToast('🗑️ Semua data sampah berhasil dihapus');
+}
+
+// ═══════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════
+function exportCSV(){
+  const data=loadSampah().sort((a,b)=>{
+    const da=(a.tanggal||'')+(a.waktu||'00:00');
+    const db=(b.tanggal||'')+(b.waktu||'00:00');
+    return db.localeCompare(da);
+  });
+  const header=['Tanggal','Waktu','Jenis','Sumber','Berat (kg)','Penyetor','Keterangan','Oleh'];
+  const rows=data.map(e=>[e.tanggal,e.waktu||'',e.jenis,e.sumber,e.berat,e.penyetor||'',e.ket||'',e.oleh||'']);
+  const csv=[header,...rows].map(r=>r.join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`bank-sampah-smpn1melak-${today()}.csv`;
+  a.click();
+  showToast('📥 File CSV berhasil diunduh!');
+}
+
+function exportXLSX(){
+  if(typeof XLSX==='undefined'){ showToast('⏳ Library belum siap, coba lagi...'); return; }
+  const data=loadSampah().sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+  if(!data.length){ showToast('ℹ️ Tidak ada data untuk diekspor'); return; }
+
+  const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):'';
+  const wb=XLSX.utils.book_new();
+
+  // ── Sheet 1: Rekap Lengkap ──────────────────────────────
+  const h1=['Tanggal','Waktu','Jenis','Sumber','Berat (kg)','Penyetor','Keterangan','Diinput Oleh'];
+  const r1=data.map(e=>[e.tanggal,e.waktu||'',cap(e.jenis),cap(e.sumber),parseFloat(e.berat||0),e.penyetor||'',e.ket||'',e.oleh||'']);
+  // Baris total di bawah
+  const totalBerat=round(data.reduce((s,e)=>s+parseFloat(e.berat||0),0));
+  r1.push(['TOTAL ('+data.length+' entri)','','','',totalBerat,'','','']);
+  const ws1=XLSX.utils.aoa_to_sheet([h1,...r1]);
+  ws1['!cols']=[{wch:13},{wch:8},{wch:12},{wch:10},{wch:11},{wch:22},{wch:30},{wch:15}];
+  XLSX.utils.book_append_sheet(wb,ws1,'Rekap Data');
+
+  const tot=data.reduce((s,e)=>s+parseFloat(e.berat||0),0)||1;
+
+  // ── Sheet 2: Per Jenis ──────────────────────────────────
+  const bj={organik:0,anorganik:0,residu:0};
+  const cj={organik:0,anorganik:0,residu:0};
+  data.forEach(e=>{bj[e.jenis]+=parseFloat(e.berat||0);cj[e.jenis]++;});
+  const h2=['Jenis Sampah','Jumlah Entri','Total Berat (kg)','Persentase (%)'];
+  const r2=['organik','anorganik','residu'].map(j=>[cap(j),cj[j],round(bj[j]),round(bj[j]/tot*100)]);
+  r2.push(['TOTAL',data.length,round(tot-1+1),100]); // tot sudah +1 mencegah div0
+  const ws2=XLSX.utils.aoa_to_sheet([h2,...r2]);
+  ws2['!cols']=[{wch:15},{wch:14},{wch:17},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,ws2,'Per Jenis');
+
+  // ── Sheet 3: Per Bulan ──────────────────────────────────
+  const byM={};
+  data.forEach(e=>{
+    const k=e.tanggal.slice(0,7);
+    if(!byM[k]) byM[k]={organik:0,anorganik:0,residu:0,entri:0};
+    byM[k][e.jenis]+=parseFloat(e.berat||0);
+    byM[k].entri++;
+  });
+  const h3=['Bulan','Entri','Organik (kg)','Anorganik (kg)','Residu (kg)','Total (kg)'];
+  const r3=Object.keys(byM).sort().map(k=>{
+    const lbl=new Date(k+'-01').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+    const m=byM[k];
+    return[lbl,m.entri,round(m.organik),round(m.anorganik),round(m.residu),round(m.organik+m.anorganik+m.residu)];
+  });
+  r3.push(['TOTAL',data.length,
+    round(Object.values(byM).reduce((s,m)=>s+m.organik,0)),
+    round(Object.values(byM).reduce((s,m)=>s+m.anorganik,0)),
+    round(Object.values(byM).reduce((s,m)=>s+m.residu,0)),
+    round(tot-1+1)]);
+  const ws3=XLSX.utils.aoa_to_sheet([h3,...r3]);
+  ws3['!cols']=[{wch:22},{wch:8},{wch:14},{wch:16},{wch:13},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,ws3,'Per Bulan');
+
+  // ── Sheet 4: Per Sumber ─────────────────────────────────
+  const bs={sekolah:0,rumah:0};
+  const cs={sekolah:0,rumah:0};
+  data.forEach(e=>{bs[e.sumber]+=parseFloat(e.berat||0);cs[e.sumber]++;});
+  const h4=['Sumber','Jumlah Entri','Total Berat (kg)','Persentase (%)'];
+  const r4=['sekolah','rumah'].map(s=>[cap(s),cs[s],round(bs[s]),round(bs[s]/tot*100)]);
+  r4.push(['TOTAL',data.length,round(tot-1+1),100]);
+  const ws4=XLSX.utils.aoa_to_sheet([h4,...r4]);
+  ws4['!cols']=[{wch:12},{wch:14},{wch:17},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,ws4,'Per Sumber');
+
+  XLSX.writeFile(wb,`bank-sampah-smpn1melak-${today()}.xlsx`);
+  showToast('📊 File Excel (4 sheet) berhasil diunduh!');
+}
+
+function exportGrafikXLSX(){
+  if(typeof XLSX==='undefined'){ showToast('⏳ Library belum siap, coba lagi...'); return; }
+  const data=loadSampah();
+  if(!data.length){ showToast('ℹ️ Tidak ada data untuk diekspor'); return; }
+
+  const now=new Date();
+  const ta=taRange();
+  let rangeData, periodLabel;
+
+  if(activePeriod==='minggu'){
+    const dayOfWeek=now.getDay();
+    const diffToMonday=(dayOfWeek===0)?-6:(1-dayOfWeek);
+    const monday=new Date(now);
+    monday.setDate(now.getDate()+diffToMonday);
+    monday.setHours(0,0,0,0);
+    const saturday=new Date(monday);
+    saturday.setDate(monday.getDate()+5);
+    rangeData=data.filter(e=>e.tanggal>=fmt(monday)&&e.tanggal<=fmt(saturday));
+    periodLabel='Minggu Ini (Sen–Sab)';
+  } else if(activePeriod==='bulan'){
+    const ms=fmt(new Date(now.getFullYear(),now.getMonth(),1));
+    rangeData=data.filter(e=>e.tanggal>=ms);
+    periodLabel='Bulan '+now.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  } else {
+    rangeData=data.filter(e=>e.tanggal>=ta.start&&e.tanggal<=ta.end);
+    periodLabel=ta.custom?`Tahun Ajaran ${dateLabel(ta.start)} – ${dateLabel(ta.end)}`:'Tahun '+now.getFullYear();
+  }
+
+  const wb=XLSX.utils.book_new();
+  const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):'';
+
+  // ── Sheet 1: Data periode aktif ─────────────────────────
+  const h1=['Tanggal','Jenis','Sumber','Berat (kg)','Penyetor'];
+  const sorted=rangeData.sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+  const r1=sorted.map(e=>[e.tanggal,cap(e.jenis),cap(e.sumber),parseFloat(e.berat||0),e.penyetor||'']);
+  const ws1=XLSX.utils.aoa_to_sheet([[periodLabel],[''],[...h1],...r1]);
+  ws1['!cols']=[{wch:13},{wch:12},{wch:10},{wch:11},{wch:22}];
+  XLSX.utils.book_append_sheet(wb,ws1,'Data '+periodLabel.slice(0,15));
+
+  // ── Sheet 2: Tren per hari / minggu ─────────────────────
+  if(activePeriod==='bulan'){
+    // Per minggu untuk konsistensi dengan tampilan grafik
+    const yy=now.getFullYear(), mm=now.getMonth();
+    const dim2=new Date(yy,mm+1,0).getDate();
+    const h2=['Minggu','Tanggal','Organik (kg)','Anorganik (kg)','Residu (kg)','Total (kg)'];
+    const r2=[];
+    let wStart=1, wIdx=0;
+    while(wStart<=dim2){
+      const wEnd=Math.min(wStart+6,dim2);
+      const startStr=fmt(new Date(yy,mm,wStart));
+      const endStr=fmt(new Date(yy,mm,wEnd));
+      const wData=rangeData.filter(e=>e.tanggal>=startStr&&e.tanggal<=endStr);
+      const bj2={organik:0,anorganik:0,residu:0};
+      wData.forEach(e=>{bj2[e.jenis]+=parseFloat(e.berat||0);});
+      r2.push([`Minggu ${++wIdx}`,`${wStart}-${wEnd} ${now.toLocaleDateString('id-ID',{month:'short'})}`,round(bj2.organik),round(bj2.anorganik),round(bj2.residu),round(bj2.organik+bj2.anorganik+bj2.residu)]);
+      wStart+=7;
+    }
+    const ws2=XLSX.utils.aoa_to_sheet([h2,...r2]);
+    ws2['!cols']=[{wch:10},{wch:16},{wch:14},{wch:16},{wch:13},{wch:12}];
+    XLSX.utils.book_append_sheet(wb,ws2,'Tren Mingguan');
+  } else {
+    const byDay={};
+    rangeData.forEach(e=>{
+      if(!byDay[e.tanggal]) byDay[e.tanggal]={organik:0,anorganik:0,residu:0};
+      byDay[e.tanggal][e.jenis]+=parseFloat(e.berat||0);
+    });
+    const h2=['Tanggal','Organik (kg)','Anorganik (kg)','Residu (kg)','Total (kg)'];
+    const r2=Object.keys(byDay).sort().map(k=>{
+      const d=byDay[k];
+      return[k,round(d.organik),round(d.anorganik),round(d.residu),round(d.organik+d.anorganik+d.residu)];
+    });
+    const ws2=XLSX.utils.aoa_to_sheet([h2,...r2]);
+    ws2['!cols']=[{wch:13},{wch:14},{wch:16},{wch:13},{wch:12}];
+    XLSX.utils.book_append_sheet(wb,ws2,'Tren Harian');
+  }
+
+  // ── Sheet 3: Proporsi Jenis ─────────────────────────────
+  const bj={organik:0,anorganik:0,residu:0};
+  rangeData.forEach(e=>{bj[e.jenis]+=parseFloat(e.berat||0);});
+  const tot=Object.values(bj).reduce((s,v)=>s+v,0)||1;
+  const h3=['Jenis','Total (kg)','%'];
+  const r3=['organik','anorganik','residu'].map(j=>[cap(j),round(bj[j]),round(bj[j]/tot*100)]);
+  r3.push(['TOTAL',round(tot),100]);
+  const ws3=XLSX.utils.aoa_to_sheet([h3,...r3]);
+  ws3['!cols']=[{wch:12},{wch:12},{wch:8}];
+  XLSX.utils.book_append_sheet(wb,ws3,'Proporsi Jenis');
+
+  // ── Sheet 4: Perbandingan Sumber ────────────────────────
+  const bs={sekolah:0,rumah:0};
+  rangeData.forEach(e=>{bs[e.sumber]+=parseFloat(e.berat||0);});
+  const totS=Object.values(bs).reduce((s,v)=>s+v,0)||1;
+  const h4=['Sumber','Total (kg)','%'];
+  const r4=['sekolah','rumah'].map(s=>[cap(s),round(bs[s]),round(bs[s]/totS*100)]);
+  r4.push(['TOTAL',round(totS),100]);
+  const ws4=XLSX.utils.aoa_to_sheet([h4,...r4]);
+  ws4['!cols']=[{wch:10},{wch:12},{wch:8}];
+  XLSX.utils.book_append_sheet(wb,ws4,'Per Sumber');
+
+  const pLabel=activePeriod==='minggu'?'minggu':activePeriod==='bulan'?'bulan':'tahun';
+  XLSX.writeFile(wb,`grafik-sampah-${pLabel}-${today()}.xlsx`);
+  showToast('📊 Data grafik berhasil diunduh sebagai Excel!');
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='flex'; t.style.animation='none';
+  requestAnimationFrame(()=>{ t.style.animation='slideUp .25s ease'; });
+  clearTimeout(window._tt);
+  window._tt=setTimeout(()=>{t.style.display='none';},2800);
+}
+
+// Auto-save indicator: tampilkan badge hijau kecil di topbar sebentar
+function showAutoSaveIndicator(){
+  const el=document.getElementById('autosave-badge');
+  if(!el) return;
+  el.style.opacity='1'; el.style.transform='scale(1)';
+  clearTimeout(window._ast);
+  window._ast=setTimeout(()=>{
+    el.style.opacity='0'; el.style.transform='scale(.85)';
+  },2200);
+}
+
+// Update stats on login screen from localStorage
+function updateLoginStats(){
+  try{
+    const data=JSON.parse(localStorage.getItem(DATA_KEY))||[];
+    const now=new Date();
+    const ms=fmt(new Date(now.getFullYear(),now.getMonth(),1));
+    const total=data.reduce((s,e)=>s+parseFloat(e.berat||0),0);
+    const bulanIni=data.filter(e=>e.tanggal>=ms).reduce((s,e)=>s+parseFloat(e.berat||0),0);
+    const el1=document.getElementById('login-stat-entri');
+    const el2=document.getElementById('login-stat-berat');
+    const el3=document.getElementById('login-stat-bulan');
+    if(el1) el1.textContent=data.length;
+    if(el2) el2.textContent=Math.round(total*10)/10;
+    if(el3) el3.textContent=Math.round(bulanIni*10)/10;
+  }catch(e){}
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+maybeInitUsers();
+maybeSeed();
+updateLoginStats();
+
+// Keyboard shortcuts: Ctrl+Z = undo, Ctrl+Y / Ctrl+Shift+Z = redo
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&currentUser){
+    if(e.key==='z'&&!e.shiftKey){ e.preventDefault(); doUndo(); }
+    else if(e.key==='y'||(e.key==='z'&&e.shiftKey)){ e.preventDefault(); doRedo(); }
+  }
+});
+
+// auto-login from session
+const sess=loadSession();
+if(sess){
+  currentUser=sess;
+  bootApp();
+} else {
+  document.getElementById('login-screen').style.display='flex';
+}
+
+// close modal on bg click
+document.getElementById('modal-user').addEventListener('click',function(e){
+  if(e.target===this) closeModal('modal-user');
+});
+
+// ═══════════════════════════════════════════════════════
+// FIX #3a: LIVE CLOCK — update setiap detik
+// ═══════════════════════════════════════════════════════
+(function startClock(){
+  function tick(){
+    const el=document.getElementById('live-clock');
+    if(!el) return;
+    const now=new Date();
+    el.textContent=now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
+// ═══════════════════════════════════════════════════════
+// FIX #3b: AUTO-REFRESH DASHBOARD setiap 5 menit
+// (berguna jika tab dibiarkan terbuka melewati tengah malam)
+// ═══════════════════════════════════════════════════════
+(function startAutoRefresh(){
+  let lastDate=today();
+  setInterval(function(){
+    if(!currentUser) return;
+    const td=today();
+    const topbarDate=document.getElementById('today-date');
+    // Jika tanggal berubah (melewati tengah malam), perbarui header dan dashboard
+    if(td!==lastDate){
+      lastDate=td;
+      if(topbarDate){
+        topbarDate.textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      }
+    }
+    // Refresh dashboard setiap 5 menit jika halaman dashboard aktif
+    const activePage=document.querySelector('.page-content.active');
+    if(activePage&&activePage.id==='page-dashboard') refreshDashboard();
+  }, 5*60*1000);
+})();
+
+// ═══════════════════════════════════════════════════════
+// FIX #3c: SINKRONISASI ANTAR TAB via localStorage storage event
+// Jika tab lain menyimpan data, tab ini otomatis refresh
+// ═══════════════════════════════════════════════════════
+window.addEventListener('storage',function(e){
+  if(!currentUser) return;
+  if(e.key===DATA_KEY){
+    // Data sampah berubah dari tab lain
+    refreshDashboard();
+    const activePage=document.querySelector('.page-content.active');
+    if(!activePage) return;
+    if(activePage.id==='page-rekap')    renderTable();
+    if(activePage.id==='page-grafik')   renderGrafik();
+    if(activePage.id==='page-settings') renderSettings();
+    showToast('🔄 Data diperbarui dari tab lain');
+  }
+  if(e.key===SETTINGS_KEY){
+    refreshDashboard();
+    const activePage=document.querySelector('.page-content.active');
+    if(activePage&&activePage.id==='page-settings') renderSettings();
+  }
+});
+</script>
+</body>
+</html>
